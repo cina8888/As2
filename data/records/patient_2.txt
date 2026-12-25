@@ -1,0 +1,3 @@
+Name: Patient B
+Diagnosis: stomachache
+Doctor: doc2

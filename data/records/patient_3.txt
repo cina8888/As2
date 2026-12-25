@@ -1,0 +1,3 @@
+Name: Patient C
+Diagnosis: headache
+Doctor: doc

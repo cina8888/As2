@@ -1,0 +1,3 @@
+Name: Patient A
+Diagnosis: dizzy
+Doctor: doc
