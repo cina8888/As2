@@ -1,0 +1,1108 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "title": "Hospital Security Demo",
+    "owner": "PHAN HUYNH CHI NGHIA",
+    "id": 0,
+    "description": "Threat model of a Python command-line hospital system with four attack targets and layered defences. The demo simulates the logged-in user for the record and ping services."
+  },
+  "detail": {
+    "contributors": [],
+    "reviewer": "",
+    "diagramTop": 1,
+    "threatTop": 12,
+    "diagrams": [
+      {
+        "id": 0,
+        "version": "2.6.2",
+        "title": "Hospital system data flow",
+        "diagramType": "STRIDE",
+        "placeholder": "",
+        "description": "Data flow diagram with STRIDE threats",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "cells": [
+          {
+            "position": {
+              "x": 30,
+              "y": 275
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Hospital user\n(admin, doctor, nurse)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "actor",
+            "id": "16cc9773-efdc-4388-a43b-084bed6d581f",
+            "zIndex": 1,
+            "data": {
+              "name": "Hospital user\n(admin, doctor, nurse)",
+              "description": "Staff member or attacker. All input from here is untrusted.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 380,
+              "y": 60
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Login"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 3,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "process",
+            "id": "2259dd2a-ae67-4d79-8e44-d8b0f8ce8639",
+            "zIndex": 2,
+            "data": {
+              "name": "Login",
+              "description": "services.login",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "dac25e9c-b451-423c-a750-3295822711ef",
+                  "number": 1,
+                  "title": "SQL injection in login",
+                  "type": "Tampering",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "Input joined into the SQL string changes the query, so an attacker can log in as admin without the password.",
+                  "mitigation": "Parameterized queries (safe execution), username allowlist (validation) and password hash check (authentication).",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "eae23e32-7885-4fcc-bdcc-301e8de2b151",
+                  "number": 2,
+                  "title": "Brute force of passwords",
+                  "type": "Spoofing",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "An attacker tries many common passwords on one account until one works.",
+                  "mitigation": "Lockout for 60 seconds after 5 failures, and slow scrypt password hashing.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "e2012f0c-09a0-43df-a136-8edc2f16ed31",
+                  "number": 3,
+                  "title": "Password spraying",
+                  "type": "Spoofing",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "One common password is tried on many accounts. Lockout per account does not detect this.",
+                  "mitigation": "Not implemented. Proposed: limits per source, multi-factor authentication and blocking common passwords.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "0d18e88a-8221-4e7c-925c-863d051f8f64",
+                  "number": 4,
+                  "title": "Lockout abuse",
+                  "type": "Denial of service",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "An attacker enters wrong passwords on purpose to lock a doctor out.",
+                  "mitigation": "Partly limited by the short 60 second lockout. Proposed: increasing delays and multi-factor authentication.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "position": {
+              "x": 380,
+              "y": 260
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Read patient\nrecord"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "process",
+            "id": "2d50dfd6-c895-432b-b416-040a170304e6",
+            "zIndex": 3,
+            "data": {
+              "name": "Read patient\nrecord",
+              "description": "services.read_record",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "ce3bdc12-ea5c-4d0d-b113-8646e16d4d49",
+                  "number": 5,
+                  "title": "Path traversal",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "A file name containing ../ or an absolute path reads files outside the records folder.",
+                  "mitigation": "File name allowlist (validation), record ownership check (authorization) and path containment (safe execution).",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "0c9aa248-1665-4011-b71e-884d139d5944",
+                  "number": 6,
+                  "title": "Access to another doctor's patient",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "A doctor requests a valid record that belongs to another doctor's patient.",
+                  "mitigation": "Record ownership check (authorization). No other layer stops this threat.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 380,
+              "y": 460
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Ping device"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "process",
+            "id": "1a129324-6742-49ed-8972-8447410995d3",
+            "zIndex": 4,
+            "data": {
+              "name": "Ping device",
+              "description": "services.ping_device",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "9d9c9b08-f713-4c05-9bf4-d6b4f7e23bc9",
+                  "number": 7,
+                  "title": "Shell injection",
+                  "type": "Elevation of privilege",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "Characters such as & and | in the host add a second operating system command.",
+                  "mitigation": "Host allowlist (validation) and running ping without a shell (safe execution).",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "8737038a-3bf7-4e9e-a67a-1d8c3dc0ad54",
+                  "number": 8,
+                  "title": "Nurse uses the admin tool",
+                  "type": "Elevation of privilege",
+                  "severity": "Medium",
+                  "status": "Mitigated",
+                  "description": "A user with low privileges calls a function meant only for administrators.",
+                  "mitigation": "Role permissions, denied by default (authorization).",
+                  "modelType": "STRIDE",
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 680,
+              "y": 75
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "SQLite database"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 3,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 3,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "store",
+            "id": "bbf21d14-56b6-4a88-9466-e9a0fe702c02",
+            "zIndex": 5,
+            "data": {
+              "name": "SQLite database",
+              "description": "Users and patients (hospital.db)",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "54b9c194-e7ec-4f4e-b501-27ec7679c792",
+                  "number": 9,
+                  "title": "Stolen database file",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "The file is not encrypted. It also keeps a plaintext password column, used only by the vulnerable demo mode.",
+                  "mitigation": "Passwords are also stored as salted scrypt hashes. Proposed for production: remove the plaintext column and encrypt the database.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": true,
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "position": {
+              "x": 680,
+              "y": 275
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Patient record files"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "store",
+            "id": "b8471525-fa1f-4043-bc56-dbeece9ea041",
+            "zIndex": 6,
+            "data": {
+              "name": "Patient record files",
+              "description": "data/records",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "position": {
+              "x": 680,
+              "y": 475
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Network device"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "actor",
+            "id": "ca142fc6-d1e2-4103-9548-a9d01fee6d61",
+            "zIndex": 7,
+            "data": {
+              "name": "Network device",
+              "description": "Medical or network device that answers the ping.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 980,
+              "y": 275
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Audit log"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 3,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 3,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "store",
+            "id": "4c39c8e5-47ee-4d58-add4-9c46c607bfa7",
+            "zIndex": 8,
+            "data": {
+              "name": "Audit log",
+              "description": "logs/audit.log",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "2b8fe22b-374c-4848-8c6c-46a353ae883f",
+                  "number": 10,
+                  "title": "User denies an action",
+                  "type": "Repudiation",
+                  "severity": "Medium",
+                  "status": "Mitigated",
+                  "description": "A user claims that they did not open a record or run a command.",
+                  "mitigation": "Every request is logged with time, user, action, target and result.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "c45b6192-b4dd-4010-99d5-9aaa66a8fed9",
+                  "number": 11,
+                  "title": "Forged log entries",
+                  "type": "Tampering",
+                  "severity": "Medium",
+                  "status": "Mitigated",
+                  "description": "Line breaks in the input could create fake log entries.",
+                  "mitigation": "Entries are written as JSON, which escapes line breaks.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                },
+                {
+                  "id": "e37f5601-eb9f-4016-88f2-e139044f1ccb",
+                  "number": 12,
+                  "title": "Log file changed or deleted",
+                  "type": "Tampering",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Someone with access to the computer can edit or delete the log file.",
+                  "mitigation": "Not implemented. Proposed: send logs to a separate append-only server.",
+                  "modelType": "STRIDE",
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": true,
+              "isALog": true,
+              "storesCredentials": false,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "1fe414cb-d76c-420e-ad9d-c2115de8c361",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Username, password"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "16cc9773-efdc-4388-a43b-084bed6d581f"
+            },
+            "target": {
+              "cell": "2259dd2a-ae67-4d79-8e44-d8b0f8ce8639"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Username, password",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "5cda68ed-ceb8-4114-9b45-1a393b301c44",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "File name"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "16cc9773-efdc-4388-a43b-084bed6d581f"
+            },
+            "target": {
+              "cell": "2d50dfd6-c895-432b-b416-040a170304e6"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "File name",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "0860230e-dccd-4560-8634-4e5ff625c705",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Host"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "16cc9773-efdc-4388-a43b-084bed6d581f"
+            },
+            "target": {
+              "cell": "1a129324-6742-49ed-8972-8447410995d3"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Host",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "83064fb9-bdff-4d2d-8e1e-856cb9465f2b",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "User lookup"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2259dd2a-ae67-4d79-8e44-d8b0f8ce8639"
+            },
+            "target": {
+              "cell": "bbf21d14-56b6-4a88-9466-e9a0fe702c02"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "User lookup",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "0f31f2c7-7285-4297-97b4-3a55b22566be",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Ownership check"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2d50dfd6-c895-432b-b416-040a170304e6"
+            },
+            "target": {
+              "cell": "bbf21d14-56b6-4a88-9466-e9a0fe702c02"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Ownership check",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "8b070cd0-1400-4ab6-bc21-81aee5b64f84",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "File path"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2d50dfd6-c895-432b-b416-040a170304e6"
+            },
+            "target": {
+              "cell": "b8471525-fa1f-4043-bc56-dbeece9ea041"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "File path",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "8c62fef9-22ce-4775-98bd-9a7cb568a5aa",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Ping command"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "1a129324-6742-49ed-8972-8447410995d3"
+            },
+            "target": {
+              "cell": "ca142fc6-d1e2-4103-9548-a9d01fee6d61"
+            },
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Ping command",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "4ca49e95-09e4-43cf-828b-65fdda8d9d1a",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Login event"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2259dd2a-ae67-4d79-8e44-d8b0f8ce8639"
+            },
+            "target": {
+              "cell": "4c39c8e5-47ee-4d58-add4-9c46c607bfa7"
+            },
+            "vertices": [
+              {
+                "x": 620,
+                "y": 30
+              },
+              {
+                "x": 900,
+                "y": 40
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login event",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "a06ba415-028f-4655-ad65-2773a2cf864a",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Record event"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2d50dfd6-c895-432b-b416-040a170304e6"
+            },
+            "target": {
+              "cell": "4c39c8e5-47ee-4d58-add4-9c46c607bfa7"
+            },
+            "vertices": [
+              {
+                "x": 620,
+                "y": 235
+              },
+              {
+                "x": 880,
+                "y": 235
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Record event",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "connector": "smooth",
+            "id": "b3507e3c-655a-4b01-a161-00cfa42293a6",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Ping event"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "1a129324-6742-49ed-8972-8447410995d3"
+            },
+            "target": {
+              "cell": "4c39c8e5-47ee-4d58-add4-9c46c607bfa7"
+            },
+            "vertices": [
+              {
+                "x": 620,
+                "y": 405
+              },
+              {
+                "x": 880,
+                "y": 400
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Ping event",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "",
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isBidirectional": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": false
+            }
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "attrs": {
+              "line": {
+                "targetMarker": "",
+                "sourceMarker": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 30,
+            "connector": "smooth",
+            "id": "775cb990-8fbf-4f79-b86e-5c3300ff7646",
+            "labels": [
+              {
+                "position": 0.05,
+                "attrs": {
+                  "label": {
+                    "text": "Untrusted input"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Untrusted input",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            },
+            "source": {
+              "x": 285,
+              "y": 20
+            },
+            "target": {
+              "x": 285,
+              "y": 610
+            },
+            "vertices": [
+              {
+                "x": 275,
+                "y": 315
+              }
+            ]
+          },
+          {
+            "shape": "trust-boundary-curve",
+            "attrs": {
+              "line": {
+                "targetMarker": "",
+                "sourceMarker": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 30,
+            "connector": "smooth",
+            "id": "6259daa7-68d8-4d9a-90bb-967eadd1d523",
+            "labels": [
+              {
+                "position": 0.05,
+                "attrs": {
+                  "label": {
+                    "text": "Device network"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Device network",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            },
+            "source": {
+              "x": 610,
+              "y": 440
+            },
+            "target": {
+              "x": 610,
+              "y": 610
+            },
+            "vertices": [
+              {
+                "x": 600,
+                "y": 525
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "released_at": "2026-12-24"
+}
